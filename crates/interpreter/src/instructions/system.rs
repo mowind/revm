@@ -5,6 +5,14 @@ use crate::{
 };
 use core::ptr;
 
+#[cfg(feature = "sm")]
+use sm3::{Digest, Sm3};
+
+#[cfg(feature = "sm")]
+fn sm3_hash(msg: &[u8]) -> B256 {
+    B256::from_slice(Sm3::new().chain_update(msg).finalize().as_slice())
+}
+
 pub fn keccak256<H: Host + ?Sized>(interpreter: &mut Interpreter, _host: &mut H) {
     pop_top!(interpreter, offset, len_ptr);
     let len = as_usize_or_fail!(interpreter, len_ptr);
@@ -14,7 +22,14 @@ pub fn keccak256<H: Host + ?Sized>(interpreter: &mut Interpreter, _host: &mut H)
     } else {
         let from = as_usize_or_fail!(interpreter, offset);
         resize_memory!(interpreter, from, len);
-        crate::primitives::keccak256(interpreter.shared_memory.slice(from, len))
+        #[cfg(not(feature = "sm"))]
+        {
+            crate::primitives::keccak256(interpreter.shared_memory.slice(from, len))
+        }
+        #[cfg(feature = "sm")]
+        {
+            sm3_hash(interpreter.shared_memory.slice(from, len))
+        }
     };
     *len_ptr = hash.into();
 }

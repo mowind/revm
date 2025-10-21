@@ -35,6 +35,8 @@ serde = { version = "1.0", default-features = false, features = [
     "rc",
 ], optional = true }
 
+sm3 = { version = "0.4", default-features = false, optional = true }
+
 [dev-dependencies]
 walkdir = "2.5"
 serde_json = "1.0"
@@ -78,3 +80,5 @@ optional_no_base_fee = ["revm-primitives/optional_no_base_fee"]
 optional_beneficiary_reward = ["revm-primitives/optional_beneficiary_reward"]
 
 kzg-rs = ["revm-primitives/kzg-rs"]
+
+sm = ["dep:sm3"]
